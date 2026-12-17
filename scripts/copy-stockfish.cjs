@@ -1,0 +1,15 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const stockfish = require('stockfish')
+
+const enginePath = stockfish.findEngine('lite-single')
+const engineName = path.basename(enginePath)
+const wasmPath = enginePath.replace(/\.js$/i, '.wasm')
+const targetDir = path.resolve(__dirname, '../public/engine')
+
+if (!fs.existsSync(enginePath)) throw new Error(`Stockfish worker not found: ${enginePath}`)
+if (!fs.existsSync(wasmPath)) throw new Error(`Matching Stockfish WASM not found: ${wasmPath}`)
+fs.mkdirSync(targetDir, { recursive: true })
+fs.copyFileSync(enginePath, path.join(targetDir, engineName))
+fs.copyFileSync(wasmPath, path.join(targetDir, path.basename(wasmPath)))
+console.log(`Copied ${engineName} and ${path.basename(wasmPath)} to public/engine`)
